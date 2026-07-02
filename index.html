@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Club de Arte — Página oficial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F7F1E2;
+    --canvas-alt:#EEE1C4;
+    --ink:#221A12;
+    --ink-soft:#5C4F3D;
+    --blue:#1D5C87;
+    --sienna:#C2472B;
+    --sage:#6C8C46;
+    --gold:#D9A61A;
+    --magenta:#A13358;
+    --frame:#2C221A;
+    --paper-shadow: 0 18px 40px rgba(34,26,18,0.28);
+    --radius: 2px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--canvas);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    font-weight:400;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  img{max-width:100%; display:block;}
+  a{color:inherit; text-decoration:none;}
+  h1,h2,h3{font-family:'Fraunces', serif; font-weight:600; letter-spacing:-0.01em;}
+  .label{
+    font-family:'Space Mono', monospace;
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    font-size:0.72rem;
+    color:var(--ink-soft);
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px; position:relative; z-index:1;}
+  @media(max-width:640px){.wrap{padding:0 20px;}}
+
+  /* ---------- REVEAL / FLUID MOTION ---------- */
+  .reveal{opacity:0; transform:translateY(26px); transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ---------- BRUSH DIVIDERS ---------- */
+  .divider{position:relative; z-index:2; line-height:0; margin-bottom:-2px; pointer-events:none;}
+  .divider svg{display:block; width:100%; height:44px;}
+
+  /* ---------- COLOR WASH (paint atmosphere) ---------- */
+  .wash{position:absolute; border-radius:50%; filter:blur(70px); pointer-events:none; z-index:0; mix-blend-mode:multiply;}
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    background:rgba(247,241,226,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid rgba(34,26,18,0.15);
+  }
+  header::after{
+    content:''; position:absolute; left:0; right:0; bottom:-3px; height:3px;
+    background:linear-gradient(90deg, var(--sienna), var(--gold), var(--blue), var(--sage), var(--magenta));
+  }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:78px; gap:18px;
+  }
+  .brand{
+    display:flex; align-items:baseline; gap:10px;
+  }
+  .brand .mark{
+    width:34px; height:34px; border-radius:50%;
+    background:conic-gradient(var(--sienna), var(--gold), var(--blue), var(--sage), var(--magenta), var(--sienna));
+    box-shadow: inset 0 0 0 3px var(--canvas), inset 0 0 0 4px var(--ink);
+  }
+  .brand span{font-family:'Fraunces', serif; font-weight:700; font-size:1.25rem;}
+  .menu{display:flex; gap:30px; align-items:center;}
+  .menu a{
+    font-family:'Space Mono', monospace;
+    font-size:0.78rem;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    position:relative;
+    padding:4px 0;
+  }
+  .menu a::after{
+    content:''; position:absolute; left:0; bottom:0; height:1px; width:0;
+    background:var(--sienna); transition:width .25s ease;
+  }
+  .menu a:hover::after{width:100%;}
+  .menu .cta{
+    font-family:'Space Mono', monospace;
+    background:var(--ink); color:var(--canvas);
+    padding:10px 18px; border-radius:2px;
+    letter-spacing:0.06em; font-size:0.75rem;
+    transition:background .25s ease;
+  }
+  .menu .cta:hover{background:var(--sienna);}
+  .auth-slot{display:flex; align-items:center; gap:10px;}
+  .auth-slot button{
+    font-family:'Space Mono', monospace; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em;
+    padding:9px 16px; border-radius:20px; border:1px solid var(--ink); background:transparent; cursor:pointer;
+    transition:background .2s ease, color .2s ease, border-color .2s ease;
+  }
+  .auth-slot button:hover{background:var(--ink); color:var(--canvas);}
+  .member-pill{
+    display:flex; align-items:center; gap:8px;
+    font-family:'Space Mono', monospace; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;
+    background:linear-gradient(90deg, rgba(194,71,43,0.14), rgba(29,92,135,0.14));
+    border:1px solid rgba(34,26,18,0.2); padding:7px 8px 7px 8px; border-radius:20px;
+  }
+  .member-pill .avatar{
+    width:22px; height:22px; border-radius:50%; background:conic-gradient(var(--sienna), var(--gold), var(--blue), var(--sage), var(--magenta), var(--sienna));
+    flex-shrink:0;
+  }
+  .member-pill button{border:none; background:none; cursor:pointer; font-family:'Space Mono',monospace; font-size:0.66rem; text-decoration:underline; color:var(--ink-soft); padding:0;}
+  .burger{display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none;}
+  .burger span{width:26px; height:2px; background:var(--ink); display:block;}
+  @media(max-width:860px){
+    .menu{
+      position:fixed; top:81px; right:0; left:0; background:var(--canvas);
+      flex-direction:column; align-items:flex-start; gap:0;
+      border-bottom:1px solid rgba(34,26,18,0.15);
+      max-height:0; overflow:hidden; transition:max-height .3s ease;
+    }
+    .menu.open{max-height:500px;}
+    .menu a{width:100%; padding:16px 32px; border-top:1px solid rgba(34,26,18,0.08);}
+    .menu a::after{display:none;}
+    .menu .cta{margin:16px 32px; text-align:center;}
+    .auth-slot{width:100%; padding:16px 32px; border-top:1px solid rgba(34,26,18,0.08); justify-content:flex-start;}
+    .burger{display:flex;}
+  }
+
+  /* ---------- HERO / GALLERY WALL CAROUSEL ---------- */
+  .hero{
+    padding:80px 0 60px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid; grid-template-columns: 1.05fr 1fr; gap:60px; align-items:center;
+  }
+  .hero .eyebrow{color:var(--sienna); margin-bottom:18px; display:block;}
+  .hero h1{
+    font-size:clamp(2.4rem, 5vw, 3.6rem);
+    line-height:1.05;
+  }
+  .hero h1 em{
+    font-style:italic; font-weight:500; color:var(--blue);
+  }
+  .hero p.lede{
+    margin-top:22px; max-width:46ch; color:var(--ink-soft); font-size:1.05rem;
+  }
+  .hero-actions{display:flex; gap:16px; margin-top:34px; flex-wrap:wrap;}
+  .btn{
+    font-family:'Space Mono', monospace; font-size:0.8rem; letter-spacing:0.06em;
+    padding:14px 24px; border-radius:2px; display:inline-block; text-transform:uppercase;
+    border:1px solid var(--ink); transition:background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
+    cursor:pointer;
+  }
+  .btn-solid{background:var(--ink); color:var(--canvas);}
+  .btn-solid:hover{background:var(--sienna); border-color:var(--sienna); transform:translateY(-2px);}
+  .btn-outline{background:transparent; color:var(--ink);}
+  .btn-outline:hover{background:var(--ink); color:var(--canvas); transform:translateY(-2px);}
+  .btn-blue{background:var(--blue); color:var(--canvas); border-color:var(--blue);}
+  .btn-blue:hover{background:var(--sienna); border-color:var(--sienna);}
+  .btn:disabled{opacity:0.45; cursor:not-allowed; transform:none !important;}
+
+  /* wall */
+  .wall{
+    position:relative; height:460px;
+    border-radius:4px;
+  }
+  .frame-slide{
+    position:absolute; inset:0; margin:auto;
+    width:78%; height:88%;
+    background:var(--frame);
+    padding:14px 14px 46px;
+    border-radius:2px;
+    box-shadow:var(--paper-shadow);
+    opacity:0; transform:translateX(40px) rotate(2deg) scale(0.98);
+    transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1);
+    pointer-events:none;
+  }
+  .frame-slide.active{
+    opacity:1; transform:translateX(0) rotate(-1deg) scale(1);
+    pointer-events:auto;
+  }
+  .frame-slide .canvas-art{
+    width:100%; height:100%; border-radius:1px;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15);
+    overflow:hidden;
+  }
+  .canvas-art svg, .art svg{width:100%; height:100%; display:block;}
+  .frame-slide .plate{
+    position:absolute; bottom:10px; left:14px; right:14px;
+    display:flex; justify-content:space-between; align-items:baseline;
+    color:#F7F1E2;
+  }
+  .frame-slide .plate .t{font-family:'Fraunces', serif; font-style:italic; font-size:0.95rem;}
+  .frame-slide .plate .m{font-family:'Space Mono', monospace; font-size:0.65rem; opacity:0.75; text-transform:uppercase; letter-spacing:0.06em;}
+  .wall::before{
+    content:''; position:absolute; top:14px; left:50%; transform:translateX(-50%);
+    width:10px; height:10px; border-radius:50%; background:var(--ink-soft); box-shadow:0 1px 2px rgba(0,0,0,0.3);
+    z-index:5;
+  }
+  .wall-dots{
+    position:absolute; bottom:-32px; left:0; right:0;
+    display:flex; justify-content:center; gap:10px;
+  }
+  .wall-dots button{
+    width:8px; height:8px; border-radius:50%; border:1px solid var(--ink);
+    background:transparent; cursor:pointer; padding:0; transition:background .2s ease, transform .2s ease;
+  }
+  .wall-dots button.active{background:var(--ink); transform:scale(1.2);}
+  .wall-arrow{
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:38px; height:38px; border-radius:50%; background:var(--canvas);
+    border:1px solid var(--ink); cursor:pointer; z-index:6;
+    display:flex; align-items:center; justify-content:center; font-family:'Space Mono',monospace;
+    transition:background .2s ease, color .2s ease;
+  }
+  .wall-arrow:hover{background:var(--ink); color:var(--canvas);}
+  .wall-arrow.prev{left:-18px;}
+  .wall-arrow.next{right:-18px;}
+  @media(max-width:860px){
+    .hero-grid{grid-template-columns:1fr;}
+    .wall{height:360px; margin-top:20px;}
+  }
+
+  /* ---------- SECTION SHELL ---------- */
+  section{padding:100px 0; position:relative; overflow:hidden;}
+  .section-head{max-width:640px; margin-bottom:56px;}
+  .section-head .label{color:var(--sienna); margin-bottom:14px; display:block;}
+  .section-head h2{font-size:clamp(1.9rem, 3.4vw, 2.6rem);}
+  .alt{background:var(--canvas-alt);}
+
+  /* ---------- NOSOTROS ---------- */
+  .about-grid{display:grid; grid-template-columns:1fr 1fr; gap:70px; align-items:start;}
+  .about-grid p{color:var(--ink-soft); margin-bottom:18px; max-width:52ch;}
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:10px;}
+  .stat{border-left:3px solid var(--sienna); padding-left:16px;}
+  .stat:nth-child(2){border-left-color:var(--blue);}
+  .stat:nth-child(3){border-left-color:var(--sage);}
+  .stat .num{font-family:'Fraunces', serif; font-size:2.2rem; font-weight:600; color:var(--blue);}
+  .stat:nth-child(1) .num{color:var(--sienna);}
+  .stat:nth-child(3) .num{color:var(--sage);}
+  .stat .cap{font-family:'Space Mono', monospace; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft);}
+  .disciplines{display:flex; flex-wrap:wrap; gap:10px; margin-top:28px;}
+  .discipline{
+    font-family:'Space Mono', monospace; font-size:0.72rem; text-transform:uppercase;
+    letter-spacing:0.05em; padding:8px 14px; border:1px solid var(--ink); border-radius:20px;
+    transition:background .2s ease, color .2s ease;
+  }
+  .discipline:nth-child(1){border-color:var(--sienna); color:var(--sienna);}
+  .discipline:nth-child(2){border-color:var(--blue); color:var(--blue);}
+  .discipline:nth-child(3){border-color:var(--sage); color:var(--sage);}
+  .discipline:nth-child(4){border-color:var(--gold); color:#8a6d10;}
+  .discipline:nth-child(5){border-color:var(--magenta); color:var(--magenta);}
+  .discipline:nth-child(6){border-color:var(--ink); color:var(--ink);}
+  .discipline:hover{background:currentColor; color:var(--canvas) !important; border-color:currentColor !important;}
+  @media(max-width:860px){.about-grid{grid-template-columns:1fr;} .stats{grid-template-columns:1fr 1fr;}}
+
+  /* ---------- GALERIA ---------- */
+  .gallery-head{display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; margin-bottom:34px;}
+  .gallery-head .btn{white-space:nowrap;}
+  .vote-banner{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--ink); color:var(--canvas); border-radius:4px; padding:16px 22px;
+    margin-bottom:40px; box-shadow:var(--paper-shadow);
+  }
+  .vote-banner .vb-icon{font-size:1.3rem;}
+  .vote-banner strong{color:var(--gold); font-family:'Fraunces',serif; font-style:italic;}
+  .vote-banner span.period{
+    margin-left:auto; font-family:'Space Mono', monospace; font-size:0.68rem; text-transform:uppercase;
+    letter-spacing:0.06em; color:#C9BCA0; border:1px solid rgba(247,241,226,0.3); padding:6px 12px; border-radius:20px;
+  }
+  .gallery-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:28px;
+  }
+  @media(max-width:900px){.gallery-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:600px){.gallery-grid{grid-template-columns:1fr;}}
+  .art-card{
+    background:var(--frame); padding:12px 12px 40px; border-radius:2px; box-shadow:var(--paper-shadow);
+    position:relative; transition:transform .35s cubic-bezier(.2,.7,.2,1);
+  }
+  .art-card:hover{transform:translateY(-6px) rotate(-0.6deg);}
+  .art-card.hidden-by-page{display:none;}
+  .art-card .art{width:100%; aspect-ratio:4/5; border-radius:1px; overflow:hidden;}
+  .art-card .art img{width:100%; height:100%; object-fit:cover;}
+  .art-card .plate{
+    position:absolute; bottom:10px; left:14px; right:14px; color:#F7F1E2;
+    display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+  }
+  .art-card .plate .t{font-family:'Fraunces', serif; font-style:italic; font-size:0.9rem;}
+  .art-card .plate .m{font-family:'Space Mono', monospace; font-size:0.62rem; opacity:0.7; text-transform:uppercase; letter-spacing:0.05em; white-space:nowrap;}
+  .rank-badge{
+    position:absolute; top:12px; left:12px; z-index:2;
+    font-family:'Space Mono', monospace; font-size:0.68rem; letter-spacing:0.04em;
+    background:var(--gold); color:var(--ink); padding:5px 10px; border-radius:20px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:5px;
+  }
+  .rank-badge.r2{background:#D8CFC0;}
+  .rank-badge.r3{background:#CB9A6A;}
+  .like-btn{
+    position:absolute; top:12px; right:12px; z-index:2;
+    display:flex; align-items:center; gap:6px;
+    background:rgba(34,26,18,0.55); border:1px solid rgba(247,241,226,0.5); border-radius:20px;
+    padding:6px 11px; cursor:pointer; color:#F7F1E2; font-family:'Space Mono', monospace; font-size:0.72rem;
+    transition:background .2s ease, border-color .2s ease, transform .15s ease;
+  }
+  .like-btn:hover{transform:scale(1.06);}
+  .like-btn .heart{font-size:0.85rem; transition:transform .2s ease;}
+  .like-btn.liked{background:var(--sienna); border-color:var(--sienna);}
+  .like-btn.liked .heart{transform:scale(1.15);}
+  .gallery-foot{display:flex; justify-content:center; margin-top:48px;}
+
+  .upload-card{
+    border:2px dashed var(--blue); border-radius:2px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:12px; cursor:pointer; padding:12px 12px 40px; min-height:100%;
+    background:rgba(29,92,135,0.05); text-align:center; transition:background .2s ease, border-color .2s ease;
+  }
+  .upload-card:hover{background:rgba(29,92,135,0.12); border-color:var(--sienna);}
+  .upload-card .plus{
+    width:48px; height:48px; border-radius:50%; border:1px solid var(--blue); color:var(--blue);
+    display:flex; align-items:center; justify-content:center; font-size:1.4rem; font-family:'Fraunces',serif;
+  }
+  .upload-card .cap{font-family:'Space Mono', monospace; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft);}
+  .upload-card .cap2{font-family:'Space Mono', monospace; font-size:0.62rem; color:var(--blue); text-decoration:underline;}
+
+  /* ---------- COMO UNIRTE ---------- */
+  .join-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px; align-items:start;}
+  @media(max-width:900px){.join-grid{grid-template-columns:1fr;}}
+  .join-steps{display:flex; flex-direction:column; gap:0;}
+  .join-step{
+    display:flex; gap:20px; padding:26px 0; border-bottom:1px solid rgba(34,26,18,0.12);
+  }
+  .join-step:last-child{border-bottom:none;}
+  .join-step .jn{
+    flex-shrink:0; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif; font-weight:600; font-size:1.1rem; color:#F7F1E2;
+  }
+  .join-step:nth-child(1) .jn{background:var(--sienna);}
+  .join-step:nth-child(2) .jn{background:var(--blue);}
+  .join-step:nth-child(3) .jn{background:var(--sage);}
+  .join-step:nth-child(4) .jn{background:var(--magenta);}
+  .join-step h3{font-size:1.12rem; margin-bottom:6px;}
+  .join-step p{color:var(--ink-soft); font-size:0.95rem; max-width:48ch;}
+  .join-step .mini-tag{
+    display:inline-block; margin-top:8px; font-family:'Space Mono', monospace; font-size:0.65rem;
+    text-transform:uppercase; letter-spacing:0.05em; color:var(--blue);
+  }
+  .join-card{
+    background:var(--frame); color:var(--canvas); border-radius:4px; padding:34px;
+    box-shadow:var(--paper-shadow); position:relative; overflow:hidden;
+  }
+  .join-card::before{
+    content:''; position:absolute; top:-60px; right:-60px; width:180px; height:180px; border-radius:50%;
+    background:radial-gradient(circle, var(--gold), transparent 70%); opacity:0.35;
+  }
+  .join-card h3{color:var(--canvas); font-size:1.3rem; margin-bottom:14px;}
+  .join-card p{color:#D8CBB2; font-size:0.92rem; margin-bottom:10px; position:relative;}
+  .join-card ul{list-style:none; margin:18px 0; display:flex; flex-direction:column; gap:10px; position:relative;}
+  .join-card li{display:flex; gap:10px; font-size:0.88rem; color:#EFE6D2; align-items:flex-start;}
+  .join-card li::before{content:'✎'; color:var(--gold); flex-shrink:0;}
+  .join-card .btn{margin-top:10px; border-color:var(--canvas); color:var(--canvas);}
+  .join-card .btn:hover{background:var(--sienna); border-color:var(--sienna);}
+  .join-card .subline{
+    font-family:'Space Mono', monospace; font-size:0.66rem; color:#A6987F; margin-top:16px; position:relative;
+  }
+
+  /* ---------- CONTACTO / FOOTER ---------- */
+  footer{background:var(--ink); color:var(--canvas); padding:90px 0 30px; position:relative; overflow:hidden;}
+  .footer-grid{display:grid; grid-template-columns:1.1fr 1fr; gap:70px;}
+  @media(max-width:860px){.footer-grid{grid-template-columns:1fr;}}
+  footer h2{color:var(--canvas); font-size:clamp(1.8rem,3.2vw,2.4rem); margin-bottom:20px;}
+  footer .label{color:var(--gold);}
+  footer p{color:#D8CBB2; max-width:44ch;}
+  .contact-list{margin-top:30px; display:flex; flex-direction:column; gap:16px;}
+  .contact-list a, .contact-list div{
+    display:flex; gap:14px; align-items:center; font-size:0.98rem; color:var(--canvas);
+  }
+  .contact-list .ico{
+    width:34px; height:34px; border-radius:50%; border:1px solid rgba(247,241,226,0.35);
+    display:flex; align-items:center; justify-content:center; font-family:'Space Mono',monospace; font-size:0.7rem;
+  }
+  .contact-list a:nth-child(1) .ico{border-color:var(--sienna); color:var(--sienna);}
+  .contact-list a:nth-child(2) .ico{border-color:var(--sage); color:var(--sage);}
+  .socials{display:flex; gap:14px; margin-top:26px;}
+  .socials a{
+    font-family:'Space Mono', monospace; font-size:0.72rem; text-transform:uppercase;
+    letter-spacing:0.05em; border:1px solid rgba(247,241,226,0.35); border-radius:20px; padding:8px 16px;
+    transition:background .2s ease, color .2s ease;
+  }
+  .socials a:nth-child(1):hover{background:var(--magenta); border-color:var(--magenta);}
+  .socials a:nth-child(2):hover{background:var(--ink); color:var(--canvas); border-color:var(--canvas);}
+  .socials a:nth-child(3):hover{background:var(--sage); border-color:var(--sage);}
+
+  form.contact-form{display:flex; flex-direction:column; gap:16px;}
+  form.contact-form input, form.contact-form textarea{
+    background:transparent; border:none; border-bottom:1px solid rgba(247,241,226,0.35);
+    color:var(--canvas); font-family:'Work Sans', sans-serif; font-size:0.95rem; padding:10px 2px;
+    transition:border-color .2s ease;
+  }
+  form.contact-form input::placeholder, form.contact-form textarea::placeholder{color:#93897A;}
+  form.contact-form input:focus, form.contact-form textarea:focus{outline:none; border-color:var(--gold);}
+  form.contact-form textarea{resize:vertical; min-height:90px;}
+  form.contact-form .btn{align-self:flex-start; margin-top:6px; border-color:var(--canvas); color:var(--canvas);}
+  form.contact-form .btn:hover{background:var(--sienna); border-color:var(--sienna); color:var(--canvas);}
+  .note{font-family:'Space Mono', monospace; font-size:0.68rem; color:#8B8071; margin-top:10px;}
+
+  .bottom-bar{
+    margin-top:80px; padding-top:26px; border-top:1px solid rgba(247,241,226,0.15);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-family:'Space Mono', monospace; font-size:0.7rem; color:#93897A; text-transform:uppercase; letter-spacing:0.05em;
+  }
+
+  /* ---------- MODALES ---------- */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(34,26,18,0.55); backdrop-filter:blur(2px);
+    display:none; align-items:center; justify-content:center; z-index:200; padding:20px;
+  }
+  .modal-backdrop.open{display:flex;}
+  .modal{
+    background:var(--canvas); width:100%; max-width:440px; border-radius:2px; padding:34px;
+    box-shadow:var(--paper-shadow); position:relative; border-top:4px solid var(--sienna);
+  }
+  #authModal .modal{border-top-color:var(--blue);}
+  .modal h3{font-size:1.4rem; margin-bottom:6px;}
+  .modal p.sub{color:var(--ink-soft); font-size:0.9rem; margin-bottom:24px;}
+  .modal .field{margin-bottom:16px;}
+  .modal label{font-family:'Space Mono', monospace; font-size:0.68rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); display:block; margin-bottom:6px;}
+  .modal input[type=text], .modal input[type=email]{
+    width:100%; border:1px solid rgba(34,26,18,0.25); background:transparent; padding:10px 12px;
+    font-family:'Work Sans', sans-serif; border-radius:2px;
+  }
+  .modal input[type=text]:focus, .modal input[type=email]:focus{outline:none; border-color:var(--blue);}
+  .modal input[type=file]{font-family:'Work Sans', sans-serif; font-size:0.85rem;}
+  .modal .modal-close{
+    position:absolute; top:18px; right:18px; background:none; border:none; font-size:1.2rem; cursor:pointer; font-family:'Fraunces',serif;
+  }
+  .modal .btn{width:100%; text-align:center; margin-top:6px;}
+  .modal .gate-msg{
+    background:rgba(29,92,135,0.1); border:1px solid rgba(29,92,135,0.3); border-radius:2px;
+    padding:12px 14px; font-size:0.85rem; color:var(--ink-soft); margin-bottom:20px;
+  }
+  .modal .switcher{font-family:'Space Mono', monospace; font-size:0.7rem; text-align:center; margin-top:16px; color:var(--ink-soft);}
+  .modal .switcher button{background:none; border:none; color:var(--blue); text-decoration:underline; cursor:pointer; font-family:'Space Mono', monospace; font-size:0.7rem;}
+
+  ::selection{background:var(--gold); color:var(--ink);}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .frame-slide{transition:none;}
+    .reveal{opacity:1 !important; transform:none !important; transition:none !important;}
+    .art-card:hover, .btn:hover{transform:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="brand">
+      <div class="mark"></div>
+      <span>Club de Arte</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="menu" id="menu">
+      <a href="#inicio">Inicio</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#galeria">Galería</a>
+      <a href="#ruta">Cómo unirte</a>
+      <a href="#contacto" class="cta">Contáctanos</a>
+      <div class="auth-slot" id="authSlot"><!-- login/perfil por JS --></div>
+    </div>
+  </nav>
+</header>
+
+<!-- ---------- HERO ---------- -->
+<section class="hero" id="inicio">
+  <div class="wash reveal in" style="width:420px; height:420px; background:var(--sienna); opacity:0.16; top:-140px; left:-140px;"></div>
+  <div class="wash reveal in" style="width:340px; height:340px; background:var(--blue); opacity:0.14; bottom:-120px; right:8%;"></div>
+  <div class="wash reveal in" style="width:260px; height:260px; background:var(--gold); opacity:0.13; top:40%; left:44%;"></div>
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <span class="label eyebrow">Club de Arte · Comunidad universitaria</span>
+      <h1>Donde cada <em>trazo</em> cuenta una historia.</h1>
+
+      <p class="lede">Somos el espacio de la universidad para pintar, dibujar, exponer y equivocarse en público. Talleres semanales.</p>
+
+      <div class="hero-actions">
+        <a href="#galeria" class="btn btn-solid">Ver la galería</a>
+        <a href="#ruta" class="btn btn-outline">Súmate al club</a>
+      </div>
+    </div>
+
+    <div class="wall reveal">
+      <button class="wall-arrow prev" id="prevSlide" aria-label="Anterior">‹</button>
+      <button class="wall-arrow next" id="nextSlide" aria-label="Siguiente">›</button>
+      <!-- frames se insertan por JS a partir de HERO_ART -->
+      <div class="wall-dots" id="wallDots"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"><svg viewBox="0 0 1200 44" preserveAspectRatio="none"><path d="M0,22 C200,44 400,0 600,18 C800,36 1000,4 1200,22 L1200,44 L0,44 Z" fill="#C2472B" opacity="0.16"/></svg></div>
+
+<!-- ---------- NOSOTROS ---------- -->
+<section id="nosotros">
+  <div class="wrap about-grid">
+    <div class="reveal">
+      <span class="label">Quiénes somos</span>
+      <h2>Un taller abierto, no una galería cerrada.</h2>
+    </div>
+    <div class="reveal">
+      <p>El Club de Arte nació de una idea simple: el campus necesitaba un lugar donde hacer arte contara tanto como estudiarlo. Hoy reunimos a estudiantes de todas las carreras alrededor de la pintura, el dibujo, la escultura y el arte digital.</p>
+      <p>No pedimos experiencia previa, solo curiosidad. Cada semestre cerramos con una exposición abierta a toda la universidad, y durante el año documentamos el proceso —bocetos, series inconclusas, experimentos— en nuestra galería en línea, donde la comunidad vota sus favoritas cada mes.</p>
+      <div class="stats">
+        <div class="stat"><div class="num">120+</div><div class="cap">Miembros activos</div></div>
+        <div class="stat"><div class="num">18</div><div class="cap">Talleres al año</div></div>
+        <div class="stat"><div class="num">6</div><div class="cap">Exposiciones</div></div>
+      </div>
+      <div class="disciplines">
+        <span class="discipline">Pintura</span>
+        <span class="discipline">Dibujo</span>
+        <span class="discipline">Escultura</span>
+        <span class="discipline">Arte digital</span>
+        <span class="discipline">Fotografía</span>
+        <span class="discipline">Muralismo</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"><svg viewBox="0 0 1200 44" preserveAspectRatio="none"><path d="M0,18 C220,40 380,2 620,20 C820,38 980,6 1200,20 L1200,44 L0,44 Z" fill="#1D5C87" opacity="0.14"/></svg></div>
+
+<!-- ---------- GALERIA ---------- -->
+<section class="alt" id="galeria">
+  <div class="wash reveal in" style="width:360px; height:360px; background:var(--gold); opacity:0.12; top:-100px; right:-100px;"></div>
+  <div class="wash reveal in" style="width:260px; height:260px; background:var(--magenta); opacity:0.1; bottom:-80px; left:-60px;"></div>
+  <div class="wrap">
+    <div class="gallery-head reveal">
+      <div class="section-head" style="margin-bottom:0;">
+        <span class="label">Galería</span>
+        <h2>Proyectos de nuestros miembros</h2>
+      </div>
+      <button class="btn btn-solid" id="openUpload">+ Subir proyecto</button>
+    </div>
+
+    <div class="vote-banner reveal">
+      <span class="vb-icon">🏆</span>
+      <span>Votación del mes: dale ♥ a tus obras favoritas — <strong id="leaderName">aún sin votos</strong> va en primer lugar.</span>
+      <span class="period" id="votePeriod">—</span>
+    </div>
+
+    <div class="gallery-grid" id="galleryGrid">
+      <!-- las obras de ejemplo y las subidas por el usuario se insertan aquí por JS -->
+      <div class="upload-card reveal" id="uploadCardTrigger">
+        <div class="plus">+</div>
+        <div class="cap">Sube tu obra</div>
+        <div class="cap2" id="uploadHint">Requiere estar registrado</div>
+      </div>
+    </div>
+
+    <div class="gallery-foot">
+      <button class="btn btn-outline" id="loadMoreBtn">Ver más</button>
+    </div>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"><svg viewBox="0 0 1200 44" preserveAspectRatio="none"><path d="M0,24 C180,2 420,42 640,16 C860,-6 1020,34 1200,16 L1200,44 L0,44 Z" fill="#6C8C46" opacity="0.16"/></svg></div>
+
+<!-- ---------- COMO UNIRTE ---------- -->
+<section id="ruta">
+  <div class="wash reveal in" style="width:300px; height:300px; background:var(--sage); opacity:0.1; top:0; right:-80px;"></div>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="label">Cómo unirte</span>
+      <h2>La membresía se solicita, no se compra un ticket</h2>
+    </div>
+
+    <div class="join-grid">
+      <div class="join-steps reveal">
+        <div class="join-step">
+          <div class="jn">1</div>
+          <div>
+            <h3>Escríbenos un correo con tu solicitud</h3>
+            <p>Manda un correo a <strong>alison.rodriguez@alumnos.uniromana.edu.do</strong> contándonos tu carrera, qué disciplina te interesa (pintura, escultura, arte digital, lo que sea) y por qué quieres unirte. No hace falta portafolio ni experiencia previa.</p>
+            <span class="mini-tag">✉ Correo directo, sin formularios largos</span>
+          </div>
+        </div>
+        <div class="join-step">
+          <div class="jn">2</div>
+          <div>
+            <h3>La directiva revisa tu solicitud</h3>
+            <p>Respondemos en un máximo de 5 días hábiles. No filtramos por nivel de habilidad — solo confirmamos que seas parte de la universidad y que tengas ganas real de participar en los talleres.</p>
+            <span class="mini-tag">⏱ Respuesta en 3–5 días</span>
+          </div>
+        </div>
+        <div class="join-step">
+          <div class="jn">3</div>
+          <div>
+            <h3>Te invitamos al taller de bienvenida</h3>
+            <p>Una vez aceptada tu solicitud, te sumamos al grupo de WhatsApp del club.</p>
+            <span class="mini-tag">🎨 Lunes y Viernes, 12:30 p.m. a 2:00 p.m.</span>
+          </div>
+        </div>
+        <div class="join-step">
+          <div class="jn">4</div>
+          <div>
+            <h3>Te registras en esta página y ya puedes subir obra</h3>
+            <p>Como miembro aceptado, creas tu cuenta aquí mismo (botón "Registrarse" arriba) para poder subir tus proyectos a la galería y participar en las votaciones mensuales de la comunidad.</p>
+            <span class="mini-tag">🔓 Acceso a la galería</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="join-card reveal">
+        <h3>Antes de escribirnos</h3>
+        <p>Para que tu solicitud avance rápido, inclúyela en un solo correo con:</p>
+        <ul>
+          <li>Tu nombre completo y carrera</li>
+          <li>Disciplina(s) que te interesan</li>
+          <li>Un par de líneas sobre por qué quieres unirte</li>
+          <li>(Opcional) enlaces o fotos de trabajos previos</li>
+        </ul>
+        <a href="mailto:alison.rodriguez@alumnos.uniromana.edu.do?subject=Solicitud%20para%20unirme%20al%20Club%20de%20Arte" class="btn btn-solid">Enviar solicitud por correo</a>
+        <p class="subline">También puedes escribirnos por Instagram o WhatsApp si prefieres — los enlaces están en el pie de página.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- CONTACTO / FOOTER ---------- -->
+<footer id="contacto">
+  <div class="wash reveal in" style="width:380px; height:380px; background:var(--magenta); opacity:0.18; top:-120px; left:10%;"></div>
+  <div class="wrap footer-grid">
+    <div class="reveal">
+      <span class="label">Contacto</span>
+      <h2>Ven a pintar con nosotros</h2>
+      <p>Nos reunimos todos los Lunes y Viernes de las 12:30 p.m. a las 2:00 p.m.</p>
+
+      <div class="contact-list">
+        <a href="mailto:alison.rodriguez@alumnos.uniromana.edu.do">
+          <span class="ico">@</span> alison.rodriguez@alumnos.uniromana.edu.do
+        </a>
+        <a href="tel:+18298158716">
+          <span class="ico">☎</span> +1 (829) 815-8716
+        </a>
+        <div>
+          <span class="ico">📍</span> Universidad UniRomana, Avenida Rey Felipe VI — Romana del Oeste, RD
+        </div>
+      </div>
+
+      <div class="socials">
+        <a href="#">Instagram</a>
+        <a href="#">TikTok</a>
+        <a href="#">WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <span class="label">Escríbenos</span>
+      <form class="contact-form" id="contactForm">
+        <input type="text" placeholder="Nombre" required>
+        <input type="email" placeholder="Correo" required>
+        <textarea placeholder="Cuéntanos qué te gustaría hacer en el club"></textarea>
+        <button type="submit" class="btn btn-outline">Enviar mensaje</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="wrap bottom-bar">
+    <span>© <span id="year"></span> Club de Arte — UniRomana</span>
+    <span>Hecho con lapiz, café y HTML</span>
+  </div>
+</footer>
+
+<!-- ---------- MODAL: REGISTRO / LOGIN ---------- -->
+<div class="modal-backdrop" id="authModal">
+  <div class="modal">
+    <button class="modal-close" id="closeAuth" aria-label="Cerrar">×</button>
+    <h3 id="authTitle">Regístrate como miembro</h3>
+    <p class="sub" id="authSub">Solo miembros registrados pueden subir proyectos a la galería.</p>
+    <div class="gate-msg" id="gateMsg" style="display:none;">Necesitas una cuenta para subir tu obra. Regístrate o inicia sesión primero.</div>
+    <div class="field" id="regNameField">
+      <label for="authName">Nombre completo</label>
+      <input type="text" id="authName" placeholder="Tu nombre">
+    </div>
+    <div class="field">
+      <label for="authEmail">Correo de la universidad</label>
+      <input type="email" id="authEmail" placeholder="tucorreo@alumnos.uniromana.edu.do">
+    </div>
+    <button class="btn btn-blue" id="submitAuth">Crear cuenta y entrar</button>
+    <p class="switcher" id="authSwitcher">¿Ya tienes cuenta? <button id="toLogin">Inicia sesión</button></p>
+    <p class="note" style="margin-top:14px;">* Registro de demostración: se guarda solo en este navegador (no es una base de datos compartida). Para producción real, conéctalo a un servicio como Supabase o Firebase.</p>
+  </div>
+</div>
+
+<!-- ---------- MODAL: SUBIR PROYECTO ---------- -->
+<div class="modal-backdrop" id="uploadModal">
+  <div class="modal">
+    <button class="modal-close" id="closeUpload" aria-label="Cerrar">×</button>
+    <h3>Sube tu proyecto</h3>
+    <p class="sub">Se añadirá a la galería de esta página, a tu nombre de miembro.</p>
+    <div class="field">
+      <label for="fTitle">Título de la obra</label>
+      <input type="text" id="fTitle" placeholder="Ej. Retrato en tres tiempos">
+    </div>
+    <div class="field">
+      <label for="fMedium">Técnica</label>
+      <input type="text" id="fMedium" placeholder="Ej. Óleo sobre lienzo">
+    </div>
+    <div class="field">
+      <label for="fFile">Imagen</label>
+      <input type="file" id="fFile" accept="image/*">
+    </div>
+    <button class="btn btn-solid" id="submitUpload">Añadir a la galería</button>
+  </div>
+</div>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ---------- MENU MOBILE ---------- */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => menu.classList.toggle('open'));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+
+/* ---------- ARTE GENERATIVO (pinceladas SVG en vez de gradientes planos) ---------- */
+const PALETTES = [
+  ['#C2472B','#1D5C87'],
+  ['#1D5C87','#D9A61A'],
+  ['#6C8C46','#A13358'],
+  ['#D9A61A','#C2472B'],
+  ['#A13358','#1D5C87'],
+  ['#C2472B','#6C8C46']
+];
+function brushArt(seed){
+  const p = PALETTES[seed % PALETTES.length];
+  const rot = (seed * 41) % 360;
+  return `<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <rect width="200" height="250" fill="#F7F1E2"/>
+    <g transform="rotate(${rot} 100 125)">
+      <path d="M20,180 C60,40 140,220 190,60" stroke="${p[0]}" stroke-width="36" fill="none" stroke-linecap="round" opacity="0.85"/>
+      <path d="M-10,90 C70,150 130,10 210,140" stroke="${p[1]}" stroke-width="26" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <path d="M30,235 C90,140 110,300 180,215" stroke="#221A12" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.28"/>
+    </g>
+  </svg>`;
+}
+
+const HERO_ART = [
+  {t:'Estudio en ocre', m:'Óleo — Serie muro'},
+  {t:'Fragmento azul', m:'Acrílico sobre tabla'},
+  {t:'Composición viva', m:'Técnica mixta'},
+  {t:'Sin título, IV', m:'Óleo sobre lienzo'}
+];
+const wall = document.querySelector('.wall');
+const dotsWrap = document.getElementById('wallDots');
+let current = 0;
+
+HERO_ART.forEach((art, i) => {
+  const frame = document.createElement('div');
+  frame.className = 'frame-slide' + (i === 0 ? ' active' : '');
+  frame.innerHTML = `
+    <div class="canvas-art">${brushArt(i)}</div>
+    <div class="plate"><span class="t">${art.t}</span><span class="m">${art.m}</span></div>
+  `;
+  wall.insertBefore(frame, dotsWrap);
+
+  const dot = document.createElement('button');
+  if (i === 0) dot.classList.add('active');
+  dot.addEventListener('click', () => goToSlide(i));
+  dotsWrap.appendChild(dot);
+});
+
+const frames = () => document.querySelectorAll('.frame-slide');
+const dots = () => document.querySelectorAll('.wall-dots button');
+
+function goToSlide(i){
+  frames()[current].classList.remove('active');
+  dots()[current].classList.remove('active');
+  current = (i + HERO_ART.length) % HERO_ART.length;
+  frames()[current].classList.add('active');
+  dots()[current].classList.add('active');
+}
+document.getElementById('prevSlide').addEventListener('click', () => goToSlide(current - 1));
+document.getElementById('nextSlide').addEventListener('click', () => goToSlide(current + 1));
+let autoplay = setInterval(() => goToSlide(current + 1), 5500);
+wall.addEventListener('mouseenter', () => clearInterval(autoplay));
+wall.addEventListener('mouseleave', () => autoplay = setInterval(() => goToSlide(current + 1), 5500));
+
+/* =========================================================
+   SISTEMA LOCAL DE "MIEMBROS" Y "VOTOS"
+   Todo se guarda en localStorage del navegador. Es una
+   simulación pensada para una sola persona/navegador a la vez:
+   no es una base de datos compartida entre visitantes reales.
+   Nota: dentro de la vista previa de Claude, localStorage puede
+   estar bloqueado por el sandbox; una vez subas este archivo a
+   tu propio hosting, funcionará con normalidad en cualquier navegador.
+   ========================================================= */
+const LS = {
+  member: 'clubarte_member',
+  works: 'clubarte_works',
+  likes: 'clubarte_likes_by_me',
+  voteMonth: 'clubarte_vote_month'
+};
+
+function safeGet(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){ return fallback; }
+}
+function safeSet(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){ /* almacenamiento no disponible en esta vista previa */ }
+}
+
+function currentMonthKey(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function monthLabel(){
+  const d = new Date();
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  return meses[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+/* Si cambió el mes desde la última visita, se reinician los votos (nueva votación mensual) */
+(function resetMonthlyVotesIfNeeded(){
+  const storedMonth = safeGet(LS.voteMonth, null);
+  const nowMonth = currentMonthKey();
+  if (storedMonth !== nowMonth){
+    const works = safeGet(LS.works, null);
+    if (works){
+      works.forEach(w => w.votes = 0);
+      safeSet(LS.works, works);
+    }
+    safeSet(LS.likes, []);
+    safeSet(LS.voteMonth, nowMonth);
+  }
+})();
+
+/* ---------- MIEMBRO ACTUAL ---------- */
+function getMember(){ return safeGet(LS.member, null); }
+function setMember(m){ safeSet(LS.member, m); renderAuthSlot(); }
+function logout(){ safeSet(LS.member, null); renderAuthSlot(); }
+
+function renderAuthSlot(){
+  const slot = document.getElementById('authSlot');
+  const m = getMember();
+  const hint = document.getElementById('uploadHint');
+  if (m){
+    slot.innerHTML = `<div class="member-pill"><span class="avatar"></span> ${escapeHtml(m.name.split(' ')[0])} <button id="logoutBtn">Salir</button></div>`;
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+    if (hint) hint.textContent = 'Listo, puedes subir tu obra';
+  } else {
+    slot.innerHTML = `<button id="loginBtn">Registrarse / Entrar</button>`;
+    document.getElementById('loginBtn').addEventListener('click', () => openAuth(false));
+    if (hint) hint.textContent = 'Requiere estar registrado';
+  }
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ---------- MODAL AUTH ---------- */
+const authModal = document.getElementById('authModal');
+const gateMsg = document.getElementById('gateMsg');
+let authMode = 'register';
+
+function openAuth(showGate){
+  authMode = 'register';
+  updateAuthModeUI();
+  gateMsg.style.display = showGate ? 'block' : 'none';
+  authModal.classList.add('open');
+}
+document.getElementById('closeAuth').addEventListener('click', () => authModal.classList.remove('open'));
+authModal.addEventListener('click', e => { if (e.target === authModal) authModal.classList.remove('open'); });
+
+function updateAuthModeUI(){
+  const title = document.getElementById('authTitle');
+  const sub = document.getElementById('authSub');
+  const nameField = document.getElementById('regNameField');
+  const submitBtn = document.getElementById('submitAuth');
+  const switcher = document.getElementById('authSwitcher');
+  if (authMode === 'register'){
+    title.textContent = 'Regístrate como miembro';
+    sub.textContent = 'Solo miembros registrados pueden subir proyectos a la galería.';
+    nameField.style.display = 'block';
+    submitBtn.textContent = 'Crear cuenta y entrar';
+    switcher.innerHTML = '¿Ya tienes cuenta? <button id="toLogin">Inicia sesión</button>';
+    document.getElementById('toLogin').addEventListener('click', () => { authMode = 'login'; updateAuthModeUI(); });
+  } else {
+    title.textContent = 'Inicia sesión';
+    sub.textContent = 'Entra con el correo que usaste al registrarte en este navegador.';
+    nameField.style.display = 'none';
+    submitBtn.textContent = 'Entrar';
+    switcher.innerHTML = '¿Aún no tienes cuenta? <button id="toRegister">Regístrate</button>';
+    document.getElementById('toRegister').addEventListener('click', () => { authMode = 'register'; updateAuthModeUI(); });
+  }
+}
+
+document.getElementById('submitAuth').addEventListener('click', () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const name = document.getElementById('authName').value.trim();
+  if (!email){ document.getElementById('authEmail').focus(); return; }
+  if (authMode === 'register'){
+    if (!name){ document.getElementById('authName').focus(); return; }
+    setMember({name, email});
+  } else {
+    setMember({name: email.split('@')[0], email});
+  }
+  document.getElementById('authEmail').value = '';
+  document.getElementById('authName').value = '';
+  authModal.classList.remove('open');
+});
+
+/* ---------- OBRAS: SEMILLA + SUBIDAS, TODO EN UNA SOLA LISTA VOTABLE ---------- */
+const GALLERY_SEED = [
+  {id:'seed-1', t:'Retrato fragmentado', a:'María Ortiz', m:'Carboncillo · 2026', art: 2},
+  {id:'seed-2', t:'Ciudad en capas', a:'Iván Reyes', m:'Acrílico · 2025', art: 3},
+  {id:'seed-3', t:'Vasija n.º 3', a:'Lucía Fermín', m:'Cerámica · 2026', art: 4},
+  {id:'seed-4', t:'Ruido de fondo', a:'Deivi Cruz', m:'Arte digital · 2026', art: 5},
+  {id:'seed-5', t:'Interior, tarde', a:'Ana Beltré', m:'Óleo · 2025', art: 6},
+  {id:'seed-6', t:'Boceto nocturno', a:'Rafael Núñez', m:'Grafito · 2026', art: 7},
+  {id:'seed-7', t:'Serie: Manglar', a:'Carla Payano', m:'Acuarela · 2025', art: 8}
+];
+
+function loadWorks(){
+  let works = safeGet(LS.works, null);
+  if (!works){
+    works = GALLERY_SEED.map(w => ({...w, votes: 0, img: null}));
+    safeSet(LS.works, works);
+  }
+  return works;
+}
+function saveWorks(works){ safeSet(LS.works, works); }
+
+const PAGE_SIZE = 6;
+let visibleCount = PAGE_SIZE;
+
+const grid = document.getElementById('galleryGrid');
+const uploadCardTrigger = document.getElementById('uploadCardTrigger');
+const loadMoreBtn = document.getElementById('loadMoreBtn');
+
+function myLikedIds(){ return safeGet(LS.likes, []); }
+
+function renderGallery(){
+  const works = loadWorks();
+  // favoritas primero: orden por votos desc, empate por orden original
+  const sorted = works
+    .map((w, idx) => ({...w, _idx: idx}))
+    .sort((a,b) => (b.votes - a.votes) || (a._idx - b._idx));
+
+  document.querySelectorAll('.art-card').forEach(c => c.remove());
+
+  const liked = myLikedIds();
+  const topVotes = sorted[0] ? sorted[0].votes : 0;
+  document.getElementById('leaderName').textContent = topVotes > 0 ? sorted[0].t : 'aún sin votos';
+  document.getElementById('votePeriod').textContent = 'Votación de ' + monthLabel();
+
+  sorted.forEach((w, i) => {
+    const card = document.createElement('div');
+    card.className = 'art-card reveal in';
+    if (i >= visibleCount) card.classList.add('hidden-by-page');
+
+    const rankBadge = (w.votes > 0 && i < 3)
+      ? `<div class="rank-badge r${i+1}">${i===0?'🏆 1º':(i===1?'2º':'3º')}</div>`
+      : '';
+
+    const isLiked = liked.includes(w.id);
+    const artInner = w.img
+      ? `<img src="${w.img}" style="width:100%;height:100%;object-fit:cover;">`
+      : brushArt(w.art);
+
+    card.innerHTML = `
+      ${rankBadge}
+      <button class="like-btn ${isLiked ? 'liked' : ''}" data-id="${w.id}">
+        <span class="heart">${isLiked ? '♥' : '♡'}</span><span class="count">${w.votes}</span>
+      </button>
+      <div class="art">${artInner}</div>
+      <div class="plate"><span class="t">${escapeHtml(w.t)}</span><span class="m">${escapeHtml(w.m)}</span></div>
+      <div class="plate" style="bottom:auto; top:${(w.votes > 0 && i < 3) ? '46px' : '12px'};"><span class="m" style="opacity:0.85;">${escapeHtml(w.a)}</span></div>
+    `;
+    grid.insertBefore(card, uploadCardTrigger);
+  });
+
+  grid.appendChild(uploadCardTrigger);
+
+  document.querySelectorAll('.like-btn').forEach(btn => {
+    btn.addEventListener('click', () => toggleLike(btn.dataset.id));
+  });
+
+  loadMoreBtn.style.display = visibleCount < sorted.length ? 'inline-block' : 'none';
+}
+
+function toggleLike(id){
+  const works = loadWorks();
+  const liked = myLikedIds();
+  const already = liked.includes(id);
+  const work = works.find(w => w.id === id);
+  if (!work) return;
+
+  if (already){
+    work.votes = Math.max(0, work.votes - 1);
+    const next = liked.filter(x => x !== id);
+    safeSet(LS.likes, next);
+  } else {
+    work.votes += 1;
+    liked.push(id);
+    safeSet(LS.likes, liked);
+  }
+  saveWorks(works);
+  renderGallery();
+}
+
+loadMoreBtn.addEventListener('click', () => {
+  visibleCount += PAGE_SIZE;
+  renderGallery();
+});
+
+/* ---------- MODAL SUBIR PROYECTO (con verificación de miembro) ---------- */
+const uploadModal = document.getElementById('uploadModal');
+const closeUploadBtn = document.getElementById('closeUpload');
+
+function tryOpenUpload(){
+  if (getMember()){
+    uploadModal.classList.add('open');
+  } else {
+    openAuth(true);
+  }
+}
+document.getElementById('openUpload').addEventListener('click', tryOpenUpload);
+uploadCardTrigger.addEventListener('click', tryOpenUpload);
+closeUploadBtn.addEventListener('click', () => uploadModal.classList.remove('open'));
+uploadModal.addEventListener('click', e => { if (e.target === uploadModal) uploadModal.classList.remove('open'); });
+
+document.getElementById('submitUpload').addEventListener('click', () => {
+  const member = getMember();
+  if (!member){ uploadModal.classList.remove('open'); openAuth(true); return; }
+
+  const title = document.getElementById('fTitle').value.trim() || 'Sin título';
+  const medium = document.getElementById('fMedium').value.trim() || 'Técnica no especificada';
+  const fileInput = document.getElementById('fFile');
+  const file = fileInput.files[0];
+
+  const addWork = (img) => {
+    const works = loadWorks();
+    const newWork = {
+      id: 'w-' + Date.now(),
+      t: title,
+      a: member.name,
+      m: medium,
+      art: Math.floor(Math.random()*6),
+      votes: 0,
+      img: img || null
+    };
+    works.push(newWork);
+    saveWorks(works);
+    visibleCount = Math.max(visibleCount, PAGE_SIZE);
+    renderGallery();
+    const card = grid.querySelector('.art-card:last-of-type');
+    if (card) card.scrollIntoView({behavior:'smooth', block:'center'});
+  };
+
+  if (file){
+    const reader = new FileReader();
+    reader.onload = e => addWork(e.target.result);
+    reader.readAsDataURL(file);
+  } else {
+    addWork(null);
+  }
+
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fMedium').value = '';
+  fileInput.value = '';
+  uploadModal.classList.remove('open');
+});
+
+/* ---------- INICIALIZACIÓN ---------- */
+renderAuthSlot();
+renderGallery();
+
+/* ---------- CONTACTO (demo) ---------- */
+document.getElementById('contactForm').addEventListener('submit', e => {
+  e.preventDefault();
+  alert('Gracias por escribirnos — este formulario es una demostración. Conéctalo a Formspree, Google Forms o tu backend para recibir mensajes reales.');
+  e.target.reset();
+});
+
+/* ---------- SCROLL REVEAL (para que la página se sienta más fluida) ---------- */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((entry, idx) => {
+    if (entry.isIntersecting){
+      entry.target.style.transitionDelay = (idx % 3) * 0.08 + 's';
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  });
+}, {threshold:0.15, rootMargin:'0px 0px -60px 0px'});
+
+document.querySelectorAll('.reveal:not(.in)').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
